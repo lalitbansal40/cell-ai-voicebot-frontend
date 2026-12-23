@@ -189,6 +189,11 @@ export const META_REASON_TEXT: Record<string, string> = {
   credit_line_pending:
     "Billing for this number is being activated. We'll let you know when it's ready.",
   credit_line_suspended: 'WhatsApp billing for this number is paused. Contact support.',
+  // never the partner's name or words: support sees those on the superadmin card
+  credit_line_failed:
+    "WhatsApp billing for this number couldn't be activated. Support has been told.",
+  credit_line_not_configured:
+    "WhatsApp billing for this number isn't set up yet. Support has been told.",
 };
 
 /** The reason line of a number (managed / joint credit line numbers: our owner-facing text). */
