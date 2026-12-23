@@ -28,7 +28,6 @@ import { BusinessProfileSection } from '@/features/whatsapp/numbers/BusinessProf
 import { WebhookChip, WebhookFixButton } from '@/features/whatsapp/numbers/WebhookCheck';
 import {
   adminWhatsappApi,
-  type AdminJointChannelRow,
   type ManagedCreditLine,
   type ManualConnectInput,
 } from '@/services/api/admin-whatsapp';
@@ -323,10 +322,10 @@ function DeleteNumberAction({ row, onDone }: { row: AdminWhatsAppChannelRow; onD
 }
 
 /** JS: a Meta-direct number on the Pinnacle Joint Solution credit line. */
-const isJoint = (row: AdminJointChannelRow): boolean => row.creditLineVia === 'pinnacle_joint';
+const isJoint = (row: AdminWhatsAppChannelRow): boolean => row.creditLineVia === 'pinnacle_joint';
 
 /** JS: chip, relayed / shared times and the partner's words of a joint credit line row. */
-function JointCreditLineInfo({ row }: { row: AdminJointChannelRow }) {
+function JointCreditLineInfo({ row }: { row: AdminWhatsAppChannelRow }) {
   return (
     <Stack spacing={0.5} aria-label="Joint credit line">
       <Chip
@@ -360,7 +359,7 @@ function PauseBillingDialog({
   onClose,
   onDone,
 }: {
-  row: AdminJointChannelRow;
+  row: AdminWhatsAppChannelRow;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -416,7 +415,7 @@ function JointCreditLineActions({
   onPause,
   onDone,
 }: {
-  row: AdminJointChannelRow;
+  row: AdminWhatsAppChannelRow;
   onPause: () => void;
   onDone: () => void;
 }) {
@@ -655,7 +654,7 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
   const [manual, setManual] = useState(false);
   const [managed, setManaged] = useState(false);
   const [keyFor, setKeyFor] = useState<AdminWhatsAppChannelRow | null>(null);
-  const [pauseFor, setPauseFor] = useState<AdminJointChannelRow | null>(null);
+  const [pauseFor, setPauseFor] = useState<AdminWhatsAppChannelRow | null>(null);
   // PN: managed numbers only when the server has the partner API on
   const status = useQuery({
     queryKey: whatsappKeys.adminStatus,
@@ -664,7 +663,6 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
   });
   const pinnacleOn = status.data?.pinnacle.enabled === true;
   const refresh = () => void queryClient.invalidateQueries({ queryKey: adminKeys.account(id) });
-  const rows: AdminJointChannelRow[] = detail.whatsappChannels;
   return (
     <Card variant="outlined" component="section" aria-label="WhatsApp">
       <CardContent>
@@ -804,7 +802,7 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
               ),
             },
           ]}
-          rows={rows}
+          rows={detail.whatsappChannels}
           getRowId={(r) => r.id}
           emptyTitle="No WhatsApp numbers"
         />

@@ -11,12 +11,11 @@ import { whatsappErrorMessage } from '@/features/whatsapp/labels';
 import { JointUsageTab } from '@/features/whatsapp-billing/JointUsageTab';
 import {
   adminWhatsappApi,
-  type AdminJointChannelRow,
   type JointSolutionSettings,
   type JointUsageReport,
 } from '@/services/api/admin-whatsapp';
 import { ApiError } from '@/services/api/errors';
-import type { AdminAccountDetail } from '@/services/api/types';
+import type { AdminAccountDetail, AdminWhatsAppChannelRow } from '@/services/api/types';
 import { fakeSession, signInAs } from '@/test/auth';
 import { renderWithProviders } from '@/test/render';
 import { fakeRetention } from '@/test/retention';
@@ -184,7 +183,7 @@ describe('JS: Pinnacle Joint Solution credit line settings card', () => {
 
 describe('JS: account WhatsApp card rows on the joint credit line', () => {
   const base = fakeSession('owner');
-  const detail = (rows: AdminJointChannelRow[]): AdminAccountDetail =>
+  const detail = (rows: AdminWhatsAppChannelRow[]): AdminAccountDetail =>
     ({
       account: { ...base.account, id: 'acc1' },
       whatsappBilling: {
@@ -196,7 +195,7 @@ describe('JS: account WhatsApp card rows on the joint credit line', () => {
       retention: fakeRetention(),
       whatsappChannels: rows,
     }) as AdminAccountDetail;
-  const joint = (over: Partial<AdminJointChannelRow>): AdminJointChannelRow => ({
+  const joint = (over: Partial<AdminWhatsAppChannelRow>): AdminWhatsAppChannelRow => ({
     ...fakeAdminWhatsAppRow({ provider: 'meta', status: 'action_needed' }),
     creditLineVia: 'pinnacle_joint',
     creditLineStatus: 'pending_share',
