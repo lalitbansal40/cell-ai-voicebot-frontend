@@ -45095,6 +45095,9 @@ export interface components {
         day: string;
         category: string;
         metaVolume: number;
+        ourVolume: number;
+        outsideVolume: number;
+        targetMicros: number;
         metaCostMicros: number;
         capturedMicros: number;
         recoveredMicros: number;
