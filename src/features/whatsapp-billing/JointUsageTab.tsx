@@ -128,7 +128,7 @@ export function JointUsageTab() {
               {rows.map((r) => (
                 <TableRow key={`${r.accountId}-${r.wabaId}-${r.day}-${r.category}`}>
                   <TableCell>{r.day}</TableCell>
-                  <TableCell>{r.accountName}</TableCell>
+                  <TableCell>{r.accountName ?? r.accountId}</TableCell>
                   <TableCell>{r.wabaId}</TableCell>
                   <TableCell>{r.category}</TableCell>
                   <TableCell align="right">{formatNumber(r.metaVolume)}</TableCell>

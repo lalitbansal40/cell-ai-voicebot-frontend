@@ -81,7 +81,7 @@ export interface JointUsageQuery {
 
 export interface JointUsageRow {
   accountId: string;
-  accountName: string;
+  accountName: string | null;
   wabaId: string;
   day: string;
   category: string;
