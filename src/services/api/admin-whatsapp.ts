@@ -1,5 +1,6 @@
 import { apiClient, unwrap } from './client';
 import type {
+  AdminWhatsAppChannelRow,
   MetaWebhookEventRow,
   WhatsAppBusinessProfile,
   SuccessEnvelope,
@@ -27,6 +28,72 @@ export interface ManualConnectInput {
   wabaId: string;
   phoneNumberId: string;
   accessToken: string;
+}
+
+/*
+ * JS: Pinnacle Joint Solution credit line (docs/plans/JOINT_SOLUTION_PLAN.md, backend repo).
+ * TODO(JS): hand-typed from the plan's API contract — switch to schema.gen types after
+ * `npm run gen:api` once the backend ships these routes in its OpenAPI.
+ */
+export const JOINT_CURRENCIES = ['AUD', 'EUR', 'GBP', 'IDR', 'INR', 'USD'] as const;
+export type JointCurrency = (typeof JOINT_CURRENCIES)[number];
+
+/** `GET/PUT /admin/whatsapp/joint-solution` answer (the key itself is never returned). */
+export interface JointSolutionSettings {
+  enabled: boolean;
+  keyLast4: string | null;
+  solutionId: string | null;
+  currency: JointCurrency;
+  shareDelayMinutes: number;
+  usageEveryHours: number;
+}
+
+/** `PUT /admin/whatsapp/joint-solution` body: `apiKey` trimmed, no spaces, 8..512; `null` clears it. */
+export interface JointSolutionUpdate {
+  enabled?: boolean;
+  apiKey?: string | null;
+  currency?: JointCurrency;
+  shareDelayMinutes?: number;
+  usageEveryHours?: number;
+}
+
+export type CreditLineVia = 'platform_meta' | 'pinnacle_joint' | null;
+
+/** JS fields the admin channel row gains (ISO strings / null). */
+export interface JointCreditLineFields {
+  creditLineVia: CreditLineVia;
+  creditLineRelayedAt: string | null;
+  creditLineSharedAt: string | null;
+  creditLineSuspendedAt: string | null;
+  creditLineSuspendReason: string | null;
+  creditLineError: string | null;
+}
+
+/** An admin channel row; the JS fields are optional until the backend sends them everywhere. */
+export type AdminJointChannelRow = AdminWhatsAppChannelRow & Partial<JointCreditLineFields>;
+
+export interface JointUsageQuery {
+  accountId?: string;
+  /** YYYY-MM-DD (≤ 92 days with `to`). */
+  from?: string;
+  to?: string;
+}
+
+export interface JointUsageRow {
+  accountId: string;
+  accountName: string;
+  wabaId: string;
+  day: string;
+  category: string;
+  metaVolume: number;
+  metaCostMicros: number;
+  capturedMicros: number;
+  recoveredMicros: number;
+}
+
+export interface JointUsageReport {
+  rows: JointUsageRow[];
+  totals: { metaCostMicros: number; capturedMicros: number; recoveredMicros: number };
 }
 
 /** Superadmin WhatsApp tools (`/api/v1/admin/whatsapp/*`, account billing / manual connect). */
@@ -147,5 +214,37 @@ export const adminWhatsappApi = {
         `/admin/whatsapp/channels/${channelId}/credit-line/confirm`,
         { confirmed: true },
       ),
+    ),
+  // JS: Pinnacle Joint Solution credit line
+  getJointSolution: () =>
+    unwrap(apiClient.get<SuccessEnvelope<JointSolutionSettings>>('/admin/whatsapp/joint-solution')),
+  updateJointSolution: (body: JointSolutionUpdate) =>
+    unwrap(
+      apiClient.put<SuccessEnvelope<JointSolutionSettings>>('/admin/whatsapp/joint-solution', body),
+    ),
+  shareJointCreditLine: (channelId: string) =>
+    unwrap(
+      apiClient.post<SuccessEnvelope<AdminJointChannelRow>>(
+        `/admin/whatsapp/channels/${channelId}/joint-credit-line/share`,
+      ),
+    ),
+  disableJointCreditLine: (channelId: string, reason: string) =>
+    unwrap(
+      apiClient.post<SuccessEnvelope<AdminJointChannelRow>>(
+        `/admin/whatsapp/channels/${channelId}/joint-credit-line/disable`,
+        { reason },
+      ),
+    ),
+  enableJointCreditLine: (channelId: string) =>
+    unwrap(
+      apiClient.post<SuccessEnvelope<AdminJointChannelRow>>(
+        `/admin/whatsapp/channels/${channelId}/joint-credit-line/enable`,
+      ),
+    ),
+  jointUsage: (query: JointUsageQuery = {}) =>
+    unwrap(
+      apiClient.get<SuccessEnvelope<JointUsageReport>>('/admin/whatsapp/joint-usage', {
+        params: query,
+      }),
     ),
 };
